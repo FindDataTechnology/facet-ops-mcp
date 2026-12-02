@@ -1,53 +1,52 @@
-# facet-ops-mcp — 谦面操作 MCP（双面）
+# facet-ops-mcp — Facet operations MCP (two faces)
 
-> **Part of the [Facet line (寻数·谦面)](https://www.finddatatech.cloud/products/facet) of [FindData](https://www.finddatatech.cloud)** — AI operation surface for the facet registry and pack marketplace: browse and publish packs, manage agent-card catalogue entries.
+> **Part of the [Facet line (寻数·谦面)](https://www.finddatatech.cloud/products/facet)** — The open, harness-agnostic execution substrate — skills, memory, and capability domains on machines you choose.
+>
+> [English](README.md) · [简体中文](README.zh-CN.md)
 
-同一镜像两个 deployment（`FACET_OPS_FACE` 切脸）：
+One image, two deployments (the face is selected by `FACET_OPS_FACE`):
 
-| 脸 | 服务 | 上游面 | 凭据（壹座 ref） |
+| Face | Service | Upstream surface | Credential (Yizuo ref) |
 |---|---|---|---|
-| registry（默认） | facet-ops-mcp（:31892） | registry 网关 AgentCard `/api/agents*` | `registry`（既有） |
-| market | facet-market-mcp（:31893） | facet 市场 `/api/packs*` | `facet-market`（C1.1-B：Ed25519 设备密钥+静默挑战续登） |
+| registry (default) | facet-ops-mcp (:31892) | Registry gateway AgentCard `/api/agents*` | `registry` (existing) |
+| market | facet-market-mcp (:31893) | Facet marketplace `/api/packs*` | `facet-market` (C1.1-B: Ed25519 device key + silent challenge renewal) |
 
-五线 AI 操作面 C1/C1.1 切片：registry 面=AgentCard 目录操作；market 面=**发布 pack 到谦面市场**（头牌）+浏览/版本/可见性/策展。
+Five-line AI operations surface, C1/C1.1 slice: the registry face = AgentCard catalogue operations; the market face = **publish packs to the Facet marketplace** (flagship) plus browse / version / visibility / curation.
 
-- 契约：`openspec/changes/facet-ops-mcp/specs/facet-ops-mcp/spec.md`（finddata 工作区）
-- 接入规约：`LINES-MCP-CONFORMANCE.md`（五线对齐清单）
-- 决策出处：paas `docs/yizuo-platform-roadmap.md`「AI 操作面」节
+- Contract: `openspec/changes/facet-ops-mcp/specs/facet-ops-mcp/spec.md` (finddata workspace)
+- Integration rules: `LINES-MCP-CONFORMANCE.md` (five-line conformance checklist)
+- Decision source: paas `docs/yizuo-platform-roadmap.md`, "AI operations surface" section
 
-## 身份模型（用户委托）
+## Identity model (user delegation)
 
-每个工具调用从进站 MCP 请求取 `Authorization` 原样转发给 registry——以**调用方用户身份**
-执行，可见域与写权限由 registry 判定。本服务不落任何凭据；HTTP 层鉴权门：
-匿名 POST `/mcp` → 401；registry 判 401 → 401（壹座 preflight 探针可见 auth-rejected）；
-registry 不可达 → 放行（工具层诚实报 unreachable）。
+Every tool call takes the inbound MCP request's `Authorization` and forwards it verbatim to the registry — executing **as the calling user**, with visibility and write permissions decided by the registry. This service stores no credentials. The HTTP auth gate: anonymous POST `/mcp` → 401; registry 401 → 401 (Yizuo preflight probes see auth-rejected); registry unreachable → pass through (the tool layer honestly reports unreachable).
 
-## 工具面（六工具，全 commercial）
+## Tool surface (six tools, all commercial)
 
-| 工具 | registry 端点 | 写 |
+| Tool | Registry endpoint | Writes |
 |---|---|---|
 | `facet_catalog_browse` | GET `/api/agents` | |
 | `facet_agent_read` | GET `/api/agents/{path}` | |
-| `facet_agent_publish` | POST `/api/agents/register`（AgentCard 登记） | ✅ |
+| `facet_agent_publish` | POST `/api/agents/register` (AgentCard registration) | ✅ |
 | `facet_agent_update` | PUT `/api/agents/{path}` | ✅ |
 | `facet_agent_toggle` | POST `/api/agents/{path}/toggle` | ✅ |
-| `facet_agent_duplicate_check` | POST `/api/agents/check-duplicates`（恒 200） | |
+| `facet_agent_duplicate_check` | POST `/api/agents/check-duplicates` (always 200) | |
 
-## 环境
+## Environment
 
-| 变量 | 默认 | 说明 |
+| Variable | Default | Meaning |
 |---|---|---|
-| `FACET_OPS_FACE` | `registry` | `registry` \| `market` 切脸 |
-| `FACET_OPS_REGISTRY_BASE_URL` | `https://mcp.finddatatech.cloud` | registry 网关基址 |
-| `FACET_OPS_MARKET_BASE_URL` | `https://facet.finddatatech.cloud` | facet 市场基址 |
-| `FACET_OPS_TIMEOUT_SECONDS` | `15` | 上游超时 |
-| `FACET_OPS_AUTH_CACHE_TTL` | `60` | 鉴权门校验缓存 TTL（秒） |
+| `FACET_OPS_FACE` | `registry` | `registry` \| `market` face switch |
+| `FACET_OPS_REGISTRY_BASE_URL` | `https://mcp.finddatatech.cloud` | Registry gateway base URL |
+| `FACET_OPS_MARKET_BASE_URL` | `https://facet.finddatatech.cloud` | Facet marketplace base URL |
+| `FACET_OPS_TIMEOUT_SECONDS` | `15` | Upstream timeout |
+| `FACET_OPS_AUTH_CACHE_TTL` | `60` | Auth-gate check cache TTL (seconds) |
 
-## 本地
+## Local
 
 ```bash
 pip install -e ".[dev]"
-pytest                                # 测试
-python3 scripts/selfcheck_surface.py  # 双面上牌 selfcheck（12 工具）
-facet-ops-mcp serve --port 8000       # /health 无门；/mcp 带鉴权门
+pytest                                # tests
+python3 scripts/selfcheck_surface.py  # both-face surface selfcheck (12 tools)
+facet-ops-mcp serve --port 8000       # /health ungated; /mcp behind the auth gate
 ```
