@@ -2,6 +2,7 @@
 
 face=registry（facet-ops-mcp）：六工具包 registry 网关 AgentCard 面（/api/agents*）。
 face=market（facet-market-mcp）：六工具包 facet 市场（/api/packs*）。
+face=fleet（facet-fleet-mcp）：十一工具包谦面团队组织（/api/fleets*）。
 不经过 Starlette 路由（mount 的路径改写会让鉴权门判断失真）：显式分发器
 先比 /health 与线自描述端点，其余全部交给带门的 MCP 应用。
 """
@@ -12,7 +13,7 @@ import json
 import os
 from pathlib import Path
 
-from . import SERVER_NAME, tools_market, tools_marketplane
+from . import SERVER_NAME, tools_fleet, tools_market, tools_marketplane
 from .auth_gate import AuthGate, AuthGateMiddleware
 from .client import RegistryClient
 from .config import Settings
@@ -30,6 +31,14 @@ INSTRUCTIONS_MARKET = (
     "发布需 creators 组。错误如实透传（401=凭据失效需重连，403=无权限/需创作者组，"
     "404=无此 pack，400=清单校验失败带逐条错误）；空结果如实为空，绝不编造。"
     "发布是写操作：先浏览查重，manifest 按创作指南组装，仅作者可发新版本。"
+)
+
+INSTRUCTIONS_FLEET = (
+    "谦面团队组织助手：列/读团队、建团队、从 pack 铸队、增删改岗位、增删编排边、答复决策、删团队。"
+    "**只组织不执行**——不派发回合、不启停执行进程；答复决策是转达语义。"
+    "每个调用以你的 app 凭据（壹座注入）执行，可见范围与权限由谦面 resolveUser 判定。"
+    "写前先读；破坏性操作（删团队/删岗位/删边）先向用户确认。"
+    "错误如实透传（401=凭据失效，403=无权限，404=不泄露存在，409=乐观锁冲突，422=校验失败带字段）。"
 )
 
 _HEALTH_OK = b'{"status":"ok"}'
@@ -99,6 +108,8 @@ def create_server(settings: Settings | None = None) -> "FastMCP":
     settings = settings or Settings.from_env()
     if settings.face == "market":
         name, instructions, tools = "facet-market-mcp", INSTRUCTIONS_MARKET, tools_marketplane
+    elif settings.face == "fleet":
+        name, instructions, tools = "facet-fleet-mcp", INSTRUCTIONS_FLEET, tools_fleet
     else:
         name, instructions, tools = SERVER_NAME, INSTRUCTIONS_REGISTRY, tools_market
     mcp = FastMCP(name, instructions=instructions)
@@ -135,7 +146,7 @@ def build_app(settings: Settings | None = None):
                 import json as _json
                 body = _json.dumps({
                     "status": "ok",
-                    "server": "facet-market-mcp" if settings_.face == "market" else SERVER_NAME,
+                    "server": "facet-fleet-mcp" if settings_.face == "fleet" else ("facet-market-mcp" if settings_.face == "market" else SERVER_NAME),
                     "face": settings_.face,
                     "upstream": settings_.upstream_base_url,
                 }, ensure_ascii=False).encode()

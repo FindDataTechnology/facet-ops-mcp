@@ -25,6 +25,7 @@ REPO = Path(__file__).resolve().parent.parent
 FACES = {
     "registry": {"manifest": REPO / "tool-surface.json", "server": "facet-ops-mcp"},
     "market": {"manifest": REPO / "tool-surface.market.json", "server": "facet-market-mcp"},
+    "fleet": {"manifest": REPO / "tool-surface.fleet.json", "server": "facet-fleet-mcp"},
 }
 
 
@@ -54,14 +55,14 @@ def manifest_tools(m: dict) -> dict[str, str]:
     return out
 
 
-async def runtime_tools(face: str) -> set[str]:
+async def runtime_tools(face: str) -> tuple[set[str], str]:
     sys.path.insert(0, str(REPO))
     try:
         from facet_ops_mcp.config import Settings
         from facet_ops_mcp.server import create_server
 
         mcp = create_server(Settings(face=face))
-        return {t.name for t in await mcp.list_tools()}
+        return {t.name for t in await mcp.list_tools()}, (mcp.instructions or "")
     except Exception as e:
         fail([f"[{face}] 运行时工具面获取失败：{e!r}"])
 
@@ -89,8 +90,10 @@ def main() -> None:
         m = load_manifest(spec["manifest"])
         levels = manifest_tools(m)
         declared = set(levels)
-        runtime = asyncio.run(runtime_tools(face))
+        runtime, instructions = asyncio.run(runtime_tools(face))
         total += len(runtime)
+        if not instructions.strip():
+            problems.append(f"[{face}] 服务级 instructions 为空")
         if declared != runtime:
             only_manifest = sorted(declared - runtime)
             only_runtime = sorted(runtime - declared)
