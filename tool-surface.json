@@ -24,6 +24,51 @@
     "historical": "see tool_naming_legacy",
     "prefix_policy": "跨服务同名工具不得靠前缀区分（前缀是服务标识而非工具语义）；同名消解靠描述里写明部署与数据源差异。"
   },
+  "servers": [
+    {
+      "name": "facet-ops-mcp",
+      "tool_groups": [
+        {
+          "group": "market",
+          "level": "commercial",
+          "tools": [
+            "facet_agent_publish",
+            "facet_agent_update",
+            "facet_agent_toggle",
+            "facet_agent_read",
+            "facet_catalog_browse",
+            "facet_agent_duplicate_check"
+          ],
+          "data_sources": [
+            "registry console API /api/agents*（谦面市场条目与目录）"
+          ],
+          "notes": "写操作（publish/update/toggle）以调用方用户身份执行，权限由 registry 判定；401 语义透传供壹座凭据轨道翻面。口径：本面包 registry 网关 AgentCard 面（/api/agents*）；facet pack 市场发布面（/api/packs）为 C1.1 挂账。"
+        }
+      ]
+    },
+    {
+      "name": "facet-market-mcp",
+      "tool_groups": [
+        {
+          "group": "market-plane",
+          "level": "commercial",
+          "tools": [
+            "facet_market_pack_browse",
+            "facet_market_pack_read",
+            "facet_market_pack_versions",
+            "facet_market_pack_publish",
+            "facet_market_pack_visibility",
+            "facet_market_pack_curation",
+            "facet_market_pack_validate"
+          ],
+          "data_sources": [
+            "registry market API /api/packs*（谦面 pack 市场发布面）"
+          ],
+          "notes": "pack 市场发布/浏览/版本/可见性/策展七工具，与 facet-ops-mcp 同镜像不同 FACE 环境变量。"
+        }
+      ]
+    }
+  ],
   "tool_groups": [
     {
       "group": "market",
