@@ -1,0 +1,34 @@
+{
+  "schema": "mcp-tool-surface/v1",
+  "server": "facet-fleet-mcp",
+  "entry_path": "/facet-fleet-mcp",
+  "product_line": "facet",
+  "hosting": ["shared-instance"],
+  "description": "谦面（facet 线）团队组织 MCP：列/读团队、建团队、从 pack 铸队、增删改岗位、增删编排边、答复决策、删团队。只组织不执行；逐调用以用户 app 凭据委托执行。",
+  "skills_eligible_for_packs": [
+    "facet-fleet-ops"
+  ],
+  "tool_groups": [
+    {
+      "group": "fleet",
+      "level": "commercial",
+      "tools": [
+        "facet_fleet_list",
+        "facet_fleet_read",
+        "facet_fleet_create",
+        "facet_fleet_from_pack",
+        "facet_fleet_member_add",
+        "facet_fleet_member_update",
+        "facet_fleet_member_remove",
+        "facet_fleet_edge_add",
+        "facet_fleet_edge_remove",
+        "facet_fleet_answer_decision",
+        "facet_fleet_delete"
+      ],
+      "data_sources": [
+        "facet 团队路由 /api/fleets*（facet.finddatatech.cloud，resolveUser 鉴权）"
+      ],
+      "notes": "organize-only（facet-fleet-plane）：不派发回合、不启停执行进程、不写跨域运行事实；答复决策是转达语义。写操作与 UI 同一服务端实现（薄转发，无第二套组织逻辑）。不暴露 PATCH /:id state、/rebuild、/reset、/export。"
+    }
+  ]
+}
